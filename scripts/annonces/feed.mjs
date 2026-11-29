@@ -36,9 +36,11 @@ const CONTACT = [
   /\bwww\.\S/i,
 ];
 
+/** Video formats the site publishes; any other video is left out, with a warning. */
 const VIDEO_TYPES = {
   "video/mp4": { extension: "mp4", type: "video/mp4" },
   "video/quicktime": { extension: "mp4", type: "video/mp4" },
+  "video/x-m4v": { extension: "mp4", type: "video/mp4" },
   "video/webm": { extension: "webm", type: "video/webm" },
 };
 
@@ -213,11 +215,11 @@ function checkListing(raw, index, feedUrl, currentYear, warnings) {
     videos: raw.videos.map((video, n) => {
       const key = `vidéo ${n + 1}`;
       if (video === null || typeof video !== "object") fail(`${key} invalide.`);
-      const kind = VIDEO_TYPES[video.mime];
-      if (!kind) fail(`${key} : format ${String(video.mime)} non pris en charge.`);
+      if (typeof video.mime !== "string") fail(`${key} : format invalide.`);
       if (!Number.isSafeInteger(video.taille_octets) || video.taille_octets < 0) fail(`${key} : taille invalide.`);
       const fileId = id(video.id, key);
-      return { id: fileId, url: mediaUrl(video.url, fileId, key), size: video.taille_octets, ...kind };
+      // kind null: a format the site does not publish (the import skips it).
+      return { id: fileId, url: mediaUrl(video.url, fileId, key), size: video.taille_octets, kind: VIDEO_TYPES[video.mime] ?? null };
     }),
   };
 

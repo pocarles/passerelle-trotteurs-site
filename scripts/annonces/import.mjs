@@ -115,25 +115,34 @@ export async function runImport({
       }
       const videos = [];
       for (const video of listing.videos) {
-        const name = `${video.id}.${video.extension}`;
-        const skip = () => warnings.push(`Vidéo ${listing.uuid}/${video.id} non publiée : plus de 25 Mio (limite de l’hébergeur).`);
+        // A video problem never blocks the feed: the listing (and every other
+        // change, such as a horse withdrawn after its sale) still goes out.
+        const skip = (reason) => warnings.push(`Vidéo ${listing.uuid}/${video.id} non publiée : ${reason}.`);
+        if (!video.kind) {
+          skip("format non pris en charge");
+          continue;
+        }
         if (video.size > MAX_VIDEO_BYTES) {
-          skip();
+          skip("plus de 25 Mio (limite de l’hébergeur)");
           continue;
         }
         const bytes = await download({ url: video.url, token, fetchImpl, limit: MAX_VIDEO_BYTES, timeout: timeouts.media });
         if (bytes === null) {
-          skip();
+          skip("plus de 25 Mio (limite de l’hébergeur)");
           continue;
         }
+        const name = `${video.id}.${video.kind.extension}`;
         const target = join(folder, name);
-        await cleanVideo({ bytes, target, work, extension: video.extension, ffmpeg, ffprobe, label: `${listing.uuid}/${video.id}` });
+        if (!(await cleanVideo({ bytes, target, work, extension: video.kind.extension, ffmpeg, ffprobe }))) {
+          skip("fichier illisible, ses métadonnées ne peuvent pas être retirées");
+          continue;
+        }
         if ((await stat(target)).size > MAX_VIDEO_BYTES) {
           await rm(target);
-          skip();
+          skip("plus de 25 Mio (limite de l’hébergeur)");
           continue;
         }
-        videos.push({ src: `/media/annonces/${listing.uuid}/${name}`, type: video.type });
+        videos.push({ src: `/media/annonces/${listing.uuid}/${name}`, type: video.kind.type });
       }
       const data = entryData(listing, { photos, videos }, names);
       await writeFile(join(staged.content, `${data.slug}.md`), entryFile(data));
@@ -267,9 +276,10 @@ async function cleanPhoto(sharp, bytes, label) {
 
 /**
  * Copies the video streams into a new file without any metadata, chapter,
- * data or subtitle track. Same input, same bytes.
+ * data or subtitle track. Same input, same bytes. False when the file cannot
+ * be read; throws when ffmpeg itself is missing (never publish uncleaned).
  */
-async function cleanVideo({ bytes, target, work, extension, ffmpeg, ffprobe, label }) {
+async function cleanVideo({ bytes, target, work, extension, ffmpeg, ffprobe }) {
   const raw = join(work, `raw-${randomUUID()}`);
   await writeFile(raw, bytes);
   try {
@@ -277,7 +287,7 @@ async function cleanVideo({ bytes, target, work, extension, ffmpeg, ffprobe, lab
       "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name", "-of", "csv=p=0", raw,
     ], { timeout: 60_000 });
     const codec = stdout.trim();
-    if (!codec) throw new Error("aucune image vidéo");
+    if (!codec) return false;
     const args = [
       "-v", "error", "-y", "-i", raw,
       "-map", "0:v:0", "-map", "0:a?", "-dn", "-sn",
@@ -293,10 +303,13 @@ async function cleanVideo({ bytes, target, work, extension, ffmpeg, ffprobe, lab
       args.push("-f", "webm");
     }
     await run(ffmpeg, [...args, target], { timeout: 300_000 });
+    return true;
   } catch (error) {
     await rm(target, { force: true });
-    const missing = error.code === "ENOENT" ? " ffmpeg est nécessaire pour publier les vidéos." : "";
-    throw new ImportError(`Vidéo ${label} : métadonnées impossibles à retirer.${missing}`);
+    if (error.code === "ENOENT") {
+      throw new ImportError("ffmpeg et ffprobe sont nécessaires pour publier les vidéos.");
+    }
+    return false;
   } finally {
     await rm(raw, { force: true });
   }

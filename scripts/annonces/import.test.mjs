@@ -477,12 +477,30 @@ describe("import des annonces", () => {
       assert.deepEqual((await readEntry(root, "echo-du-fictif-0a1b2c3d")).videos, []);
     });
 
-    test("une vidéo illisible arrête l’import sans rien laisser", async () => {
+    test("une vidéo illisible ou d’un format inconnu n’est pas publiée, sans bloquer les annonces", async () => {
       const root = await site();
-      const item = listing(UUID_A, { videos: [{ id: 23, url: mediaUrl(UUID_A, 23), mime: "video/mp4", taille_octets: 9 }] });
-      await serve([item]);
+      const item = listing(UUID_A, { videos: [
+        { id: 23, url: mediaUrl(UUID_A, 23), mime: "video/mp4", taille_octets: 9 },
+        { id: 24, url: mediaUrl(UUID_A, 24), mime: "video/x-msvideo", taille_octets: 9 },
+      ] });
+      await serve([item, listing(UUID_C, { nom: "Comète Fictive" })]);
       routes[`/annonces/export/v1/media/${UUID_A}/23`] = { body: "pas vidéo" };
-      await assert.rejects(importInto(root), /métadonnées impossibles à retirer/);
+
+      const report = await importInto(root);
+
+      assert.match(report.warnings.join(" "), /23 non publiée : fichier illisible/);
+      assert.match(report.warnings.join(" "), /24 non publiée : format non pris en charge/);
+      assert.deepEqual((await readEntry(root, "echo-du-fictif-0a1b2c3d")).videos, []);
+      assert.deepEqual(await readdir(join(root, "public", "media", "annonces", UUID_A)), ["11.jpg"]);
+      assert.equal((await generated(root)).length, 2);
+    });
+
+    test("sans ffmpeg, une vidéo arrête l’import : jamais de vidéo publiée sans nettoyage", async () => {
+      const root = await site();
+      const item = listing(UUID_A, { videos: [{ id: 21, url: mediaUrl(UUID_A, 21), mime: "video/quicktime", taille_octets: video.length }] });
+      await serve([item]);
+      routes[`/annonces/export/v1/media/${UUID_A}/21`] = { body: video };
+      await assert.rejects(importInto(root, { ffmpeg: "ffmpeg-absent", ffprobe: "ffprobe-absent" }), /ffmpeg et ffprobe sont nécessaires/);
       assert.deepEqual(await generated(root), []);
     });
   });
