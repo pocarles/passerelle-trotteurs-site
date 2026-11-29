@@ -43,7 +43,11 @@ jobs:
       # Videos are cleaned of their metadata with ffmpeg before publication.
       - name: Install ffmpeg
         if: env.INTRANET_ANNONCES_TOKEN != ''
-        run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
 
       # `prebuild` imports the intranet listings first. If the intranet does
       # not answer or its export is broken, the build stops here and the site
