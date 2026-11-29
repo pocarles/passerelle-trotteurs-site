@@ -237,8 +237,9 @@ fiches écrites à la main.
   de tourner si un fichier qu'il n'a pas écrit se trouve dans ses dossiers.
 - Les photos sont redessinées en JPEG neuf (aucune métadonnée, ni GPS) ;
   les vidéos sont recopiées par ffmpeg sans aucune métadonnée (MOV converti
-  en MP4). Une vidéo de plus de 25 Mio (limite de Cloudflare Pages) n'est
-  pas publiée ; l'annonce, si.
+  en MP4). Une vidéo de plus de 25 Mio (limite de Cloudflare Pages), d'un
+  format inconnu ou illisible n'est pas publiée ; l'annonce, si, et l'import
+  le signale.
 - Les textes de l'intranet sont affichés tels quels, jamais interprétés
   comme du Markdown ou du HTML. Pas de coordonnées de la structure : le
   contact passe par Passerelle. Un texte contenant un e-mail, un téléphone
