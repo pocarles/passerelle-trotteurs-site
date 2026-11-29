@@ -531,6 +531,25 @@ describe("ligne de commande", () => {
     assert.equal(cli({ INTRANET_ANNONCES_REQUIRED: "1", INTRANET_ANNONCES: "off" }).status, 0);
   });
 
+  test("--check donne l’empreinte au workflow planifié, calculée sur la réponse exacte", async () => {
+    const item = listing(UUID_A);
+    // Version computed here, independently of the code under test.
+    const version = createHash("sha256").update(`${UUID_A}:${item.version}`).digest("hex").slice(0, 16);
+    const body = JSON.stringify({ schema: "passerelle-annonces/v1", version, annonces: [item] });
+    routes["/annonces/export/v1"] = { body };
+    const out = join(await mkdtemp(join(tmpdir(), "annonces-out-")), "github-output");
+    await writeFile(out, "");
+    const result = await new Promise((resolve) => {
+      const child = execFile(process.execPath, [join(REPO, "scripts", "annonces", "import.mjs"), "--check"], {
+        env: { PATH: process.env.PATH, INTRANET_ANNONCES_TOKEN: TOKEN, INTRANET_ANNONCES_URL: feedUrl(), GITHUB_OUTPUT: out },
+      }, (error, stdout, stderr) => resolve({ code: error?.code ?? 0, stdout, stderr }));
+      child.stdin?.end();
+    });
+    assert.equal(result.code, 0, result.stderr);
+    const fingerprint = createHash("sha256").update(body).digest("hex").slice(0, 16);
+    assert.equal(await readFile(out, "utf8"), `fingerprint=${fingerprint}\n`);
+  });
+
   test("jeton trop court : échec", () => {
     const result = cli({ INTRANET_ANNONCES_TOKEN: "court" });
     assert.equal(result.status, 1);

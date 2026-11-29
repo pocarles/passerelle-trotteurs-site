@@ -320,7 +320,6 @@ async function cleanVideo({ bytes, target, work, extension, ffmpeg, ffprobe }) {
  * nothing else: a file it did not write stops the import untouched.
  */
 async function readOwnFolders(live) {
-  const content = new Map();
   const uuids = new Map();
   for (const entry of await entries(live.content)) {
     if (entry.name.startsWith(".")) continue;
