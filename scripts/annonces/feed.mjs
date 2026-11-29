@@ -23,7 +23,6 @@ export const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const HEX16 = /^[0-9a-f]{16}$/;
-const MEDIA_PATH = "/annonces/export/v1/media/";
 
 /**
  * Contact details have no place in a listing: buyers go through Passerelle.
@@ -148,15 +147,16 @@ function checkListing(raw, index, feedUrl, currentYear, warnings) {
     } catch {
       fail(`${key} : adresse invalide.`);
     }
-    // The token goes with each download: only to this listing's media on the export's own host.
+    // The token goes with each download, so only to this listing's media on
+    // the export's own host. The download uses the export's own address
+    // (https): a server that writes its links in http behind a proxy never
+    // receives the token in clear.
     const feed = new URL(feedUrl);
-    if (
-      parsed.origin !== feed.origin || parsed.search || parsed.hash
-      || parsed.pathname !== `${MEDIA_PATH}${raw.uuid}/${fileId}`
-    ) {
+    const path = `${feed.pathname.replace(/\/+$/, "")}/media/${raw.uuid}/${fileId}`;
+    if (parsed.hostname !== feed.hostname || parsed.search || parsed.hash || parsed.pathname !== path) {
       fail(`${key} : le média ne vient pas de l’export.`);
     }
-    return parsed.href;
+    return new URL(path, feed.origin).href;
   };
   const id = (value, key) => {
     if (!Number.isSafeInteger(value) || value <= 0) fail(`${key} : identifiant invalide.`);

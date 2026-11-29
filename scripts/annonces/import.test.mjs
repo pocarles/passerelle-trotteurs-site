@@ -329,7 +329,7 @@ describe("import des annonces", () => {
       ["téléphone dans le texte", (item) => { item.caractere = "Appeler le 06 12 34 56 78."; }, /coordonnées/],
       ["e-mail dans le texte", (item) => { item.travail = "Écrire à vendeur.fictif@example.org"; }, /coordonnées/],
       ["lien dans le texte", (item) => { item.travail = "Vidéo sur https://example.org/v"; }, /coordonnées/],
-      ["média sur un autre site", (item) => { item.photos[0].url = "https://example.org/annonces/export/v1/media/x/11"; }, /ne vient pas de l’export/],
+      ["média sur un autre site", (item) => { item.photos[0].url = `https://example.org/annonces/export/v1/media/${UUID_A}/11`; }, /ne vient pas de l’export/],
       ["média d’une autre annonce", (item) => { item.photos[0].url = mediaUrl(UUID_B, 11); }, /ne vient pas de l’export/],
       ["identifiant de fichier piégé", (item) => { item.photos[0].id = "../../etc"; }, /identifiant invalide/],
       ["uuid piégé", (item) => { item.uuid = "../../../src"; }, /uuid invalide/],
@@ -404,6 +404,16 @@ describe("import des annonces", () => {
     await serve([listing(UUID_A)]);
     await assert.rejects(importInto(root), (error) => error instanceof ImportError && /déjà prise/.test(error.message));
     assert.deepEqual(await generated(root), []);
+  });
+
+  test("télécharge les médias depuis l’adresse de l’export, même si le lien est écrit en http", async () => {
+    const root = await site();
+    const item = listing(UUID_A);
+    item.photos[0].url = item.photos[0].url.replace(/^http:\/\/127\.0\.0\.1:\d+/, "http://127.0.0.1:1");
+    await serve([item]);
+    routes[`/annonces/export/v1/media/${UUID_A}/11`] = { body: await photo(1), headers: { "Content-Type": "image/jpeg" } };
+    await importInto(root);
+    assert.ok(requests.includes(`/annonces/export/v1/media/${UUID_A}/11`), "fetched from the export's own address");
   });
 
   test("refuse une adresse d’export sans https", async () => {
