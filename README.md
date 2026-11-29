@@ -86,12 +86,13 @@ npm run deploy
 `.github/workflows/deploy.yml` déploie à chaque push sur `main`, et crée un
 déploiement de prévisualisation (URL dédiée) pour chaque pull request.
 
-Deux secrets sont nécessaires sur le dépôt GitHub :
+Secrets du dépôt GitHub :
 
 | Secret | Valeur |
 | --- | --- |
 | `CLOUDFLARE_ACCOUNT_ID` | déjà renseigné |
 | `CLOUDFLARE_API_TOKEN` | déjà renseigné |
+| `INTRANET_ANNONCES_TOKEN` | jeton de l'export des annonces de l'intranet (voir « Annonces de l'intranet ») |
 
 Pour renouveler le jeton : le créer sur
 <https://dash.cloudflare.com/profile/api-tokens> en jeton personnalisé avec la
@@ -212,6 +213,73 @@ automatiquement sur `/adopter` et sur `/adopter/ulysse`.
 
 Tant qu'aucun cheval n'est publié, `/adopter` affiche un encart renvoyant vers
 le groupe Facebook et vers le formulaire de contact.
+
+## Annonces de l'intranet (chevaux à la vente)
+
+Les structures proposent leurs chevaux à la vente depuis l'intranet
+Passerelle ; le webmaster valide chaque annonce. Le site lit ensuite ces
+annonces validées et les publie dans « Chevaux à la vente », à côté des
+fiches écrites à la main.
+
+**Comment ça marche**
+
+- `scripts/annonces/import.mjs` tourne avant chaque `npm run build`
+  (`prebuild`). Il lit l'export de l'intranet
+  (`https://intranet.passerelle-trotteurs.fr/annonces/export/v1`) avec le
+  jeton `INTRANET_ANNONCES_TOKEN`, vérifie tout le flux, télécharge les
+  médias, puis remplace d'un coup les deux dossiers qui lui appartiennent :
+  `src/content/chevaux/intranet/` (une fiche par annonce, adresse
+  `/adopter/<nom>-<8 premiers caractères de l'identifiant>/`) et
+  `public/media/annonces/`. Ces deux dossiers ne sont pas suivis par Git.
+- Chaque annonce est identifiée par son identifiant permanent : ajoutée,
+  mise à jour ou retirée selon l'export. Les fiches écrites à la main
+  (`src/content/chevaux/*.md`) ne sont jamais modifiées ; l'import refuse
+  de tourner si un fichier qu'il n'a pas écrit se trouve dans ses dossiers.
+- Les photos sont redessinées en JPEG neuf (aucune métadonnée, ni GPS) ;
+  les vidéos sont recopiées par ffmpeg sans aucune métadonnée (MOV converti
+  en MP4). Une vidéo de plus de 25 Mio (limite de Cloudflare Pages), d'un
+  format inconnu ou illisible n'est pas publiée ; l'annonce, si, et l'import
+  le signale.
+- Les textes de l'intranet sont affichés tels quels, jamais interprétés
+  comme du Markdown ou du HTML. Pas de coordonnées de la structure : le
+  contact passe par Passerelle. Un texte contenant un e-mail, un téléphone
+  ou un lien arrête l'import.
+- Deux lectures du même export ne modifient aucun fichier.
+
+**En cas d'échec** (intranet injoignable, jeton refusé, export vide ou
+mal formé), l'import s'arrête avant de toucher quoi que ce soit, le build
+échoue et le site en ligne garde les annonces déjà publiées. Un export
+valide qui ne contient plus aucune annonce, en revanche, retire toutes les
+annonces de l'intranet : c'est le cas normal quand le dernier cheval est
+vendu ou retiré. Tant que le jeton est réglé, un intranet en panne bloque
+aussi la publication des modifications faites à la main : elles partent
+dès qu'il répond de nouveau.
+
+**Mise à jour automatique.** Le workflow « Annonces de l'intranet »
+(`.github/workflows/annonces.yml`) vérifie toutes les 15 minutes si
+l'export ou `main` ont changé depuis le dernier déploiement, et ne lance le
+workflow Deploy que dans ce cas. Dépôt public : ces exécutions sont
+gratuites. GitHub suspend les tâches planifiées d'un dépôt public resté 60
+jours sans commit : la réactiver alors depuis l'onglet Actions.
+
+**Réglages**
+
+| Où | Nom | Rôle |
+| --- | --- | --- |
+| Secrets GitHub Actions du dépôt | `INTRANET_ANNONCES_TOKEN` | jeton de l'export. Absent : import désactivé, seules les fiches écrites à la main sont publiées |
+| variable d'environnement, sur sa machine (optionnelle) | `INTRANET_ANNONCES_URL` | autre adresse d'export, par exemple la préproduction de l'intranet |
+
+`npm run deploy` (déploiement manuel) refuse de publier sans le jeton, pour
+ne jamais retirer les annonces par erreur ; `INTRANET_ANNONCES=off` permet
+de le faire exprès.
+
+**Sur sa machine**
+
+```bash
+npm test                                         # tests de l'import (exports de test, chevaux inventés)
+INTRANET_ANNONCES_TOKEN=… npm run annonces:import # importer sans construire
+INTRANET_ANNONCES_TOKEN=… npm run annonces:import -- --check  # lire et vérifier l'export, sans rien écrire
+```
 
 ## Actualités
 

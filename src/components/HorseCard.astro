@@ -9,12 +9,17 @@ const { entry } = Astro.props;
 const d = entry.data;
 const photo = d.photos[0];
 const age = horseAge(d.annee);
+// Intranet listings say nothing about riding as such: their rider level does.
+const riding = d.intranet
+  ? d.intranet.niveauCavalier && `Cavalier ${d.intranet.niveauCavalier}`
+  : (d.montabilite ?? (d.montable ? "Montable" : "Non montable"));
 const facts = [
   age && `${age} ans`,
   d.sexe && d.sexe.charAt(0).toUpperCase() + d.sexe.slice(1),
   d.robe,
-  d.montabilite ?? (d.montable ? "Montable" : "Non montable"),
+  riding,
 ].filter(Boolean);
+const where = d.structure ?? (d.intranet ? "Structure du réseau Passerelle" : "Placement direct");
 ---
 
 <article class:list={["hc", d.placed && "hc--placed"]}>
@@ -40,7 +45,7 @@ const facts = [
       {facts.length > 0 && <p class="hc__facts">{facts.join(" · ")}</p>}
       <p class="hc__resume">{d.resume}</p>
       <p class="hc__where">
-        {d.structure ?? "Placement direct"}
+        {where}
         {d.departement && <span> — {d.departement}</span>}
       </p>
       <span class="tlink">

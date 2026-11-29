@@ -1,0 +1,84 @@
+name: Annonces de l’intranet
+
+# Every 15 minutes, a short check: has the intranet's export of horses for
+# sale changed, or main moved, since the last production deploy? Only then it
+# starts the Deploy workflow, which imports the listings and publishes.
+#
+# Off while the INTRANET_ANNONCES_TOKEN secret is absent. The repository is
+# public, so these runs use no paid minutes. GitHub pauses schedules in a
+# public repository after 60 days without any commit: re-enable this workflow
+# from the Actions tab if that happens.
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: annonces-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write # to start deploy.yml
+    env:
+      INTRANET_ANNONCES_TOKEN: ${{ secrets.INTRANET_ANNONCES_TOKEN }}
+    steps:
+      - name: Import activé ?
+        id: enabled
+        run: |
+          if [ -n "$INTRANET_ANNONCES_TOKEN" ]; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Import désactivé : le secret INTRANET_ANNONCES_TOKEN n’est pas défini."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.enabled.outputs.on == 'true'
+        with:
+          sparse-checkout: scripts/annonces
+
+      - uses: actions/setup-node@v4
+        if: steps.enabled.outputs.on == 'true'
+        with:
+          node-version-file: .node-version
+
+      # Reads and checks the whole export (no dependency needed). Fails, in
+      # red, when the intranet does not answer or the export is broken.
+      - name: Lire l’export
+        id: feed
+        if: steps.enabled.outputs.on == 'true'
+        run: node scripts/annonces/import.mjs --check
+
+      # The most recent record written by a production deploy (deploy.yml).
+      - name: Dernier déploiement
+        if: steps.enabled.outputs.on == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .annonces-deployed
+          key: annonces-deployed-none-${{ github.run_id }}
+          restore-keys: annonces-deployed-
+
+      - name: Comparer
+        id: decide
+        if: steps.enabled.outputs.on == 'true'
+        run: |
+          current="$(git rev-parse HEAD) ${{ steps.feed.outputs.fingerprint }}"
+          last="$(cat .annonces-deployed 2>/dev/null || true)"
+          echo "Dernier déploiement : ${last:-aucun}"
+          echo "Maintenant :          $current"
+          if [ "$current" = "$last" ]; then
+            echo "Rien n’a changé : pas de déploiement."
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Lancer le déploiement
+        if: steps.decide.outputs.deploy == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main

@@ -34,32 +34,73 @@ const backLabel =
       : "Les chevaux à l’adoption";
 
 // Contact policy:
-// - adoption directe: Passerelle remains the sole contact;
-// - adoption and sale: enquiries go to the structure presenting the horse.
+// - adoption directe and intranet listings: Passerelle is the sole contact;
+// - other adoption and sale sheets: enquiries go to the structure presenting the horse.
 const isDirectAdoption = d.statut === "adoption-directe";
-const structureContact = !isDirectAdoption && d.structure
+const viaPasserelle = isDirectAdoption || Boolean(d.intranet);
+const structureContact = !viaPasserelle && d.structure
   ? networkDirectory.find(
       (structure) =>
         structure.name.toLocaleLowerCase("fr") ===
         d.structure?.toLocaleLowerCase("fr"),
     )
   : undefined;
-const contactEmail = isDirectAdoption
+const contactEmail = viaPasserelle
   ? site.email
   : (d.contactEmail ?? structureContact?.email);
-const contactPhone = isDirectAdoption
+const contactPhone = viaPasserelle
   ? site.phone
   : (d.contactPhone ?? structureContact?.phones[0]);
-const contactPhoneLabel = isDirectAdoption
+const contactPhoneLabel = viaPasserelle
   ? site.phoneDisplay
   : (d.contactPhoneDisplay ?? structureContact?.phones[0]);
+
+// Intranet listings give the rider level rather than a riding status.
+const listing = d.intranet;
+const riding = d.montabilite ?? (listing ? undefined : d.montable ? "Oui" : "Non monté");
+const sentence = (items: string[]) => (items.length ? `${items.join(", ")}.` : "");
+const paragraphs = (text?: string) =>
+  (text ?? "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+const listingSections = listing
+  ? [
+      { title: "Son caractère", paragraphs: paragraphs(listing.caractere) },
+      { title: "Son travail", paragraphs: paragraphs(listing.travail) },
+      { title: "Disciplines", paragraphs: [sentence(listing.disciplines)] },
+      {
+        title: "Le cavalier recherché",
+        paragraphs: [
+          listing.niveauCavalier && `Niveau du cavalier : ${listing.niveauCavalier}.`,
+          listing.niveauEncadre &&
+            `Niveau encadré par un enseignant : ${listing.niveauEncadre}.`,
+        ],
+      },
+      { title: "Mode de vie", paragraphs: [sentence(listing.modeDeVie)] },
+      {
+        title: "Ferrure",
+        paragraphs: [
+          sentence(
+            [
+              listing.ferrure,
+              listing.ferrureOrthopedique && "ferrure orthopédique",
+            ].filter(Boolean) as string[],
+          ),
+        ],
+      },
+    ]
+      .map((section) => ({
+        ...section,
+        paragraphs: section.paragraphs.filter(Boolean) as string[],
+      }))
+      .filter((section) => section.paragraphs.length > 0)
+  : [];
 
 const specs = [
   age !== null && { k: "Âge", v: `${age} ans (${d.annee})` },
   d.sexe && { k: "Sexe", v: d.sexe.charAt(0).toUpperCase() + d.sexe.slice(1) },
   d.robe && { k: "Robe", v: d.robe },
   d.taille && { k: "Taille", v: d.taille },
-  { k: "Monté", v: d.montabilite ?? (d.montable ? "Oui" : "Non monté") },
+  riding && { k: "Monté", v: riding },
+  listing?.niveauCavalier && { k: "Niveau du cavalier", v: listing.niveauCavalier },
   d.structure && { k: "Structure d’accueil", v: d.structure },
   d.departement && { k: "Localisation", v: d.departement },
   d.participation && { k: "Participation", v: d.participation },
@@ -213,7 +254,7 @@ const contactHref = contactEmail
             <h2 id="horse-videos-title">{d.nom} en vidéo</h2>
             <div class="videos__grid">
               {d.videos.map(
-                (video: { src: string; title: string; poster?: string }) => (
+                (video: { src: string; title: string; poster?: string; type?: string }) => (
                   <figure class="video-card">
                     <video
                       controls
@@ -222,7 +263,7 @@ const contactHref = contactEmail
                       poster={video.poster}
                       aria-label={video.title}
                     >
-                      <source src={video.src} type="video/mp4" />
+                      <source src={video.src} type={video.type ?? "video/mp4"} />
                       Votre navigateur ne permet pas de lire cette vidéo.
                     </video>
                     <figcaption>{video.title}</figcaption>
@@ -236,7 +277,27 @@ const contactHref = contactEmail
 
       <div class="sheet__body">
         <Prose>
-          <Content />
+          {
+            listing ? (
+              listingSections.length > 0 ? (
+                listingSections.map((section) => (
+                  <>
+                    <h2>{section.title}</h2>
+                    {section.paragraphs.map((text) => (
+                      <p class="listing-text">{text}</p>
+                    ))}
+                  </>
+                ))
+              ) : (
+                <p>
+                  Pour en savoir plus sur {d.nom}, contactez Passerelle : nous
+                  vous mettrons en relation avec la structure qui l’accompagne.
+                </p>
+              )
+            ) : (
+              <Content />
+            )
+          }
         </Prose>
 
         <aside class="aside">
@@ -524,6 +585,11 @@ const contactHref = contactEmail
     padding: 1rem 1.2rem;
     color: var(--ink-soft);
     font-size: 0.9rem;
+  }
+
+  /* Intranet texts keep the line breaks typed by the structure. */
+  .listing-text {
+    white-space: pre-line;
   }
 
   .sheet__body {

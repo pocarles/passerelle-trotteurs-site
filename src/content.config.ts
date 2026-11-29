@@ -80,12 +80,34 @@ const chevaux = defineCollection({
           src: z.string(),
           title: z.string(),
           poster: z.string().optional(),
+          /** MIME type of the file; MP4 when absent. */
+          type: z.string().optional(),
         }),
       )
       .default([]),
     placed: z.boolean().default(false),
     draft: z.boolean().default(false),
     updated: z.coerce.date().optional(),
+    /**
+     * Present only on listings imported from the intranet export
+     * (src/content/chevaux/intranet/, written by scripts/annonces/import.mjs,
+     * never by hand). Their free texts are plain text, shown escaped. Buyers
+     * contact Passerelle, never the structure.
+     */
+    intranet: z
+      .object({
+        uuid: z.string().uuid(),
+        version: z.string(),
+        disciplines: z.array(z.string()).default([]),
+        niveauCavalier: z.string().optional(),
+        niveauEncadre: z.string().optional(),
+        modeDeVie: z.array(z.string()).default([]),
+        ferrure: z.string().optional(),
+        ferrureOrthopedique: z.boolean().default(false),
+        caractere: z.string().optional(),
+        travail: z.string().optional(),
+      })
+      .optional(),
   }),
 });
 

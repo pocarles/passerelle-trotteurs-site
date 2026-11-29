@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# listings imported from the intranet at build time (scripts/annonces/import.mjs)
+src/content/chevaux/intranet/
+public/media/annonces/
+.annonces-work/

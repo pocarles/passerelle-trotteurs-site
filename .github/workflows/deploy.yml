@@ -3,7 +3,8 @@ name: Deploy
 # Cloudflare Pages cannot attach Git integration to an existing project — the
 # dashboard flow only offers it when creating one. This workflow gives the same
 # result without recreating the project: production deploys on push to main,
-# preview deploys on pull requests.
+# preview deploys on pull requests. The "Annonces de l’intranet" workflow also
+# starts it when the intranet's listings change.
 
 on:
   workflow_dispatch:
@@ -12,17 +13,23 @@ on:
   pull_request:
     branches: [main]
 
+# Production runs queue instead of cancelling each other, so a deploy that has
+# started always finishes; a newer pending run replaces an older pending one.
 concurrency:
   group: deploy-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
       deployments: write
+    env:
+      # Absent: the build has only the hand-written horses (import off).
+      # Present: the build imports the approved listings or fails.
+      INTRANET_ANNONCES_TOKEN: ${{ secrets.INTRANET_ANNONCES_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -33,7 +40,20 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run build
+      # Videos are cleaned of their metadata with ffmpeg before publication.
+      - name: Install ffmpeg
+        if: env.INTRANET_ANNONCES_TOKEN != ''
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+
+      # `prebuild` imports the intranet listings first. If the intranet does
+      # not answer or its export is broken, the build stops here and the site
+      # online keeps its current listings.
+      - id: build
+        run: npm run build
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
@@ -48,3 +68,16 @@ jobs:
             pages deploy dist
             --project-name passerelle-trotteurs-site
             --branch ${{ github.head_ref || github.ref_name }}
+
+      # What production now shows: this commit and this export. The
+      # scheduled check compares against the most recent such record.
+      - name: Record the deployed listings
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.build.outputs.fingerprint != '' && steps.build.outputs.fingerprint != 'off'
+        run: echo "$(git rev-parse HEAD) ${{ steps.build.outputs.fingerprint }}" > .annonces-deployed
+
+      - name: Save the record
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.build.outputs.fingerprint != '' && steps.build.outputs.fingerprint != 'off'
+        uses: actions/cache/save@v4
+        with:
+          path: .annonces-deployed
+          key: annonces-deployed-${{ github.run_id }}-${{ github.run_attempt }}
