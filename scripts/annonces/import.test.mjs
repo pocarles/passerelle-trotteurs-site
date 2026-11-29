@@ -61,7 +61,19 @@ before(async () => {
   base = `http://127.0.0.1:${server.address().port}`;
 });
 
-after(() => server.closeAllConnections?.() ?? server.close());
+/** Temporary folders made by the tests, removed at the end. */
+const temporary = [];
+const tempDir = async (prefix) => {
+  const path = await mkdtemp(join(tmpdir(), prefix));
+  temporary.push(path);
+  return path;
+};
+
+after(async () => {
+  server.closeAllConnections?.();
+  server.close();
+  await Promise.all(temporary.map((path) => rm(path, { recursive: true, force: true })));
+});
 
 beforeEach(() => {
   routes = {};
@@ -132,7 +144,7 @@ async function serve(listings, { version } = {}) {
 
 /** A throwaway site root: a hand-written horse and the map file. */
 async function site() {
-  const root = await mkdtemp(join(tmpdir(), "annonces-test-"));
+  const root = await tempDir("annonces-test-");
   await mkdir(join(root, "src", "content", "chevaux"), { recursive: true });
   await mkdir(join(root, "public", "data"), { recursive: true });
   await writeFile(join(root, "src", "content", "chevaux", "ulysse-fictif.md"), [
@@ -433,7 +445,7 @@ describe("import des annonces", () => {
   describe("vidéos", { skip: HAS_FFMPEG ? false : "ffmpeg et ffprobe absents de cette machine" }, () => {
     let video;
     before(async () => {
-      const work = await mkdtemp(join(tmpdir(), "annonces-video-"));
+      const work = await tempDir("annonces-video-");
       const raw = join(work, "raw.mov");
       await sh("ffmpeg", [
         "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=duration=1:size=64x48:rate=10",
@@ -537,8 +549,7 @@ describe("ligne de commande", () => {
     const version = createHash("sha256").update(`${UUID_A}:${item.version}`).digest("hex").slice(0, 16);
     const body = JSON.stringify({ schema: "passerelle-annonces/v1", version, annonces: [item] });
     routes["/annonces/export/v1"] = { body };
-    const out = join(await mkdtemp(join(tmpdir(), "annonces-out-")), "github-output");
-    await writeFile(out, "");
+    const out = join(await tempDir("annonces-out-"), "github-output");
     const result = await new Promise((resolve) => {
       const child = execFile(process.execPath, [join(REPO, "scripts", "annonces", "import.mjs"), "--check"], {
         env: { PATH: process.env.PATH, INTRANET_ANNONCES_TOKEN: TOKEN, INTRANET_ANNONCES_URL: feedUrl(), GITHUB_OUTPUT: out },

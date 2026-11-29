@@ -158,7 +158,11 @@ function checkListing(raw, index, feedUrl, currentYear, warnings) {
     if (parsed.hostname !== feed.hostname || parsed.search || parsed.hash || parsed.pathname !== path) {
       fail(`${key} : le média ne vient pas de l’export.`);
     }
-    return new URL(path, feed.origin).href;
+    const download = new URL(feed.href);
+    download.pathname = path;
+    download.search = "";
+    download.hash = "";
+    return download.href;
   };
   const id = (value, key) => {
     if (!Number.isSafeInteger(value) || value <= 0) fail(`${key} : identifiant invalide.`);
