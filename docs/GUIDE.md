@@ -136,6 +136,20 @@ gênent pas.
 
 ---
 
+## Les chevaux proposés depuis l'intranet
+
+Quand une structure propose un cheval à la vente dans l'intranet et que le
+webmaster valide l'annonce, le cheval apparaît tout seul dans « Chevaux à la
+vente », en général moins de 20 minutes plus tard. Quand l'annonce est
+retirée dans l'intranet (case décochée, cheval vendu ou adopté), il
+disparaît du site de la même façon.
+
+Ces fiches ne sont pas dans GitHub : pour les modifier, passez par
+l'intranet. Les acheteurs qui cliquent sur « Se renseigner » écrivent à
+Passerelle, jamais directement à la structure.
+
+---
+
 ## Ajouter une actualité
 
 Même principe.
@@ -196,7 +210,7 @@ Après chaque *Commit changes*, le site se reconstruit tout seul. Cela prend
 environ une minute.
 
 Pour voir où ça en est :
-**[la page des mises en ligne](https://github.com/pocarles/passerelle-trotteurs-site/actions)**
+**[la page des mises en ligne](https://github.com/pocarles/passerelle-trotteurs-site/actions/workflows/deploy.yml)**
 
 - Un rond **jaune** : c'est en cours, patientez.
 - Une coche **verte** : c'est en ligne, rechargez le site.

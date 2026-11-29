@@ -23,7 +23,8 @@ ambassadeurs, grand public.
 - Hébergement cible : **Cloudflare Pages**, projet `passerelle-trotteurs-site`
 - Déploiement par **GitHub Actions** (`.github/workflows/deploy.yml`) à chaque
   push sur `main` ; previews automatiques sur les pull requests
-- Secrets CI requis : `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`
+- Secrets CI requis : `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` ;
+  `INTRANET_ANNONCES_TOKEN` active l'import des annonces de l'intranet
 - Wrangler CI figé à `4.114.0`
 - DNS chez OVH. La bascule de `www` depuis AWS CloudFront vers Pages doit se
   faire **sans toucher aux enregistrements MX**.
@@ -37,6 +38,7 @@ npm run dev            # serveur de développement
 npm run build          # build statique dans dist/
 npm run preview        # prévisualisation du build
 npm run verify:launch  # build + contrôles complets — à lancer avant tout push
+npm test               # tests de l'import des annonces de l'intranet
 npm run deploy         # déploiement manuel
 ```
 
@@ -105,6 +107,10 @@ public/
   l'association — voir `docs/GUIDE.md`.
 - `draft: true` exclut une fiche de la production. `placed: true` la garde
   visible avec la mention « Placé ».
+- `src/content/chevaux/intranet/` et `public/media/annonces/` sont écrits par
+  `scripts/annonces/import.mjs` à chaque build (non suivis par Git) depuis
+  l'export de l'intranet : ne jamais y écrire à la main. Voir le README,
+  « Annonces de l'intranet ».
 - `legacyUrl` porte l'ancienne URL Yapla et génère la redirection. Aucun lien du
   site ne doit dépendre de l'ancien site.
 - Le chiffre du réseau est dérivé de `networkDirectory.length` — ne jamais le

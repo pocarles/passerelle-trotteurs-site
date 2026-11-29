@@ -7,12 +7,15 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node scripts/annonces/import.mjs",
     "build": "astro build",
+    "annonces:import": "node scripts/annonces/import.mjs",
     "optimize:home-images": "node scripts/optimize-home-images.mjs",
+    "test": "node --test \"scripts/**/*.test.mjs\"",
     "verify:launch": "npm run build && node scripts/verify-launch.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "deploy": "npm run build && wrangler pages deploy dist --project-name passerelle-trotteurs-site"
+    "deploy": "INTRANET_ANNONCES_REQUIRED=1 npm run build && wrangler pages deploy dist --project-name passerelle-trotteurs-site"
   },
   "dependencies": {
     "astro": "^7.4.13"

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { extname, join, relative } from "node:path";
+import { basename, extname, join, relative } from "node:path";
+import { parseFrontmatter } from "@astrojs/internal-helpers/frontmatter";
 
 const root = process.cwd();
 const dist = join(root, "dist");
@@ -84,6 +85,28 @@ const legacyArticles = filesUnder(join(root, "src", "content", "actualites"), ".
   .filter((file) => /^legacyUrl:\s*["']?(?:https?:\/\/[^/]+)?\/fr\/actualites\//m.test(readFileSync(file, "utf8")));
 assert(legacyArticles.length > 0, "No imported legacy article URLs found");
 
+// Every published horse, hand-written or imported from the intranet, has its
+// page, its photos and videos in the build, and a card on its route's page.
+const routePages = {
+  vente: "adopter/chevaux-a-la-vente",
+  adoption: "adopter/chevaux-a-l-adoption",
+  "adoption-directe": "adopter/adoption-directe",
+};
+let horses = 0;
+for (const file of filesUnder(join(root, "src", "content", "chevaux"), ".md")) {
+  const data = parseFrontmatter(readFileSync(file, "utf8")).frontmatter;
+  if (data.draft) continue;
+  const id = String(data.slug ?? basename(file, ".md"));
+  const where = relative(root, file);
+  assert(existsSync(join(dist, "adopter", id, "index.html")), `${where}: page /adopter/${id}/ missing`);
+  for (const media of [...(data.photos ?? []), ...(data.videos ?? [])]) {
+    assert(existsSync(join(dist, media.src)), `${where}: ${media.src} missing from the build`);
+  }
+  const listing = readFileSync(join(dist, routePages[data.statut], "index.html"), "utf8");
+  assert(listing.includes(`href="/adopter/${id}"`), `${where}: no card on /${routePages[data.statut]}/`);
+  horses += 1;
+}
+
 const robots = readFileSync(join(dist, "robots.txt"), "utf8");
 assert(robots.includes("User-agent: *\nAllow: /"), "robots.txt does not allow crawling");
 assert(robots.includes("Content-Signal: search=yes, ai-input=yes, ai-train=no, use=reference"), "robots.txt content signal is missing");
@@ -100,4 +123,4 @@ for (const file of codeFiles) {
   assert(!activeTracking.test(readFileSync(file, "utf8")), `Tracking or browser storage found in ${relative(root, file)}`);
 }
 
-console.log(`Launch verification passed: ${htmlFiles.length} HTML pages, ${sitemapUrls.length} sitemap URLs, ${articleFiles.length} articles, ${legacyArticles.length} legacy article redirects, ${structuredDataBlocks} valid JSON-LD blocks.`);
+console.log(`Launch verification passed: ${htmlFiles.length} HTML pages, ${horses} horse sheets, ${sitemapUrls.length} sitemap URLs, ${articleFiles.length} articles, ${legacyArticles.length} legacy article redirects, ${structuredDataBlocks} valid JSON-LD blocks.`);
