@@ -12,6 +12,10 @@ departement: "Calvados (14), à Vire"
 contactAddress: "Le Vay, 14500 Vire Normandie"
 resume: "Hongre bai de 7 ans, souple, léger et confortable, avec un bon niveau de dressage, proposé pour un projet de loisirs sportifs."
 photos:
+  - src: "/media/chevaux/jorky-des-landes-11.jpg"
+    alt: "Jorky des Landes paré d’un nœud rouge et d’une couronne de Noël"
+  - src: "/media/chevaux/jorky-des-landes-12.jpg"
+    alt: "Jorky des Landes avec son nœud rouge de Noël, dans une allée"
   - src: "/media/chevaux/jorky-des-landes-1.jpg"
     alt: "Jorky des Landes présenté de profil devant un mur en pierre"
   - src: "/media/chevaux/jorky-des-landes-2.jpg"
@@ -32,10 +36,6 @@ photos:
     alt: "Jorky des Landes de face sous les arbres"
   - src: "/media/chevaux/jorky-des-landes-10.jpg"
     alt: "Portrait de Jorky des Landes en automne"
-  - src: "/media/chevaux/jorky-des-landes-11.jpg"
-    alt: "Jorky des Landes paré d’un nœud rouge et d’une couronne de Noël"
-  - src: "/media/chevaux/jorky-des-landes-12.jpg"
-    alt: "Jorky des Landes avec son nœud rouge de Noël, dans une allée"
 updated: 2026-12-08
 ---
 
