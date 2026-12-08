@@ -10,6 +10,14 @@ export type Mecene = {
   nom: string;
   logo: string;
   url?: string;
+  /** Page dédiée sur le site : la carte y renvoie à la place du site externe. */
+  page?: string;
+};
+
+/** Liens de la page dédiée à Markel Equine (vérifiés sur markelequine.com). */
+export const markel = {
+  site: "https://www.markelequine.com/",
+  instagram: "https://www.instagram.com/markelequine/",
 };
 
 export const meceneGroupes: { titre: string; membres: Mecene[] }[] = [
@@ -90,6 +98,7 @@ export const meceneGroupes: { titre: string; membres: Mecene[] }[] = [
         nom: "Markel Equine — assurance équine",
         logo: "/media/mecenes/markel.png",
         url: "https://www.markelequine.com/",
+        page: "/mecenes/markel",
       },
       {
         nom: "Karisma Consulting",

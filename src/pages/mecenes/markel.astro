@@ -1,0 +1,66 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Prose from "../../components/Prose.astro";
+import Icon from "../../components/Icon.astro";
+import { markel } from "../../data/mecenes";
+---
+
+<Base
+  title="Markel Equine — Mécènes et partenaires — Association Passerelle"
+  description="Markel Equine, spécialiste de l’assurance équine installé au cœur du Pays d’Auge, partenaire de l’Association Passerelle."
+>
+  <PageHeader
+    eyebrow="Mécènes et partenaires"
+    title="Markel Equine,"
+    accent="spécialiste de l’assurance équine."
+    logo="/media/mecenes/markel.png"
+    logoAlt="Markel"
+  >
+    <Fragment slot="actions">
+      <a class="btn btn--primary" href={markel.site} target="_blank" rel="noreferrer">
+        Visiter markelequine.com <span class="btn__ico"><Icon name="arrowUpRight" /></span>
+      </a>
+      <a class="btn btn--ghost" href={markel.instagram} target="_blank" rel="noreferrer">
+        Suivre sur Instagram <span class="btn__ico"><Icon name="instagram" /></span>
+      </a>
+    </Fragment>
+  </PageHeader>
+
+  <section class="section">
+    <div class="wrap">
+      <a class="tlink back" href="/mecenes/nos-mecenes">
+        <Icon name="arrow" class="back__ico" />
+        Nos mécènes et partenaires
+      </a>
+      <Prose>
+        <p>
+          Installé au cœur du Pays d’Auge, Markel est un nom qui compte dans l’assurance
+          équine en France comme à l’international. Avec des experts dans toutes les
+          disciplines, Markel Equine accompagne tous les chevaux, du loisir à la compétition
+          de haut niveau, sans oublier l’élevage. Les cavaliers et propriétaires apprécient
+          la qualité de son service et sa réactivité en cas de sinistre. Chez Markel Equine,
+          la relation humaine passe avant tout : chaque client a un interlocuteur qui le
+          connaît, lui et son cheval.
+        </p>
+        <p>
+          Envie d’en savoir plus ou d’obtenir un devis&nbsp;? Contactez un collaborateur
+          Markel sur <a href={markel.site} target="_blank" rel="noreferrer">markelequine.com</a>.
+        </p>
+        <p>
+          Et pour suivre toute l’actualité de Markel Equine, suivez-les sur
+          <a href={markel.instagram} target="_blank" rel="noreferrer">Instagram</a>&nbsp;!
+        </p>
+      </Prose>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .back {
+    margin-bottom: 2rem;
+  }
+  .back :global(.back__ico) {
+    transform: rotate(180deg);
+  }
+</style>

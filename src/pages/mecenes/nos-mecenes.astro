@@ -29,7 +29,15 @@ const total = meceneGroupes.reduce((n, g) => n + g.membres.length, 0);
           <ul class="wall">
             {groupe.membres.map((m) => (
               <li>
-                {m.url ? (
+                {m.page ? (
+                  <a href={m.page}>
+                    <img src={m.logo} alt={m.nom} loading="lazy" />
+                    <span>
+                      {m.nom}
+                      <Icon name="arrow" class="wall__ico" />
+                    </span>
+                  </a>
+                ) : m.url ? (
                   <a href={m.url} target="_blank" rel="noreferrer">
                     <img src={m.logo} alt={m.nom} loading="lazy" />
                     <span>
