@@ -12,6 +12,26 @@ departement: "Calvados (14), à Vire"
 contactAddress: "Le Vay, 14500 Vire Normandie"
 resume: "Grand hongre bai de 6 ans, doux, confortable et facile au quotidien, proposé pour un projet de loisirs sérieux."
 photos:
+  - src: "/media/chevaux/kimako-verderie-6.jpg"
+    alt: "Kimako Verderie présenté en main dans une allée d’automne"
+  - src: "/media/chevaux/kimako-verderie-7.jpg"
+    alt: "Kimako Verderie monté au trot en carrière"
+  - src: "/media/chevaux/kimako-verderie-8.jpg"
+    alt: "Kimako Verderie monté au galop en carrière"
+  - src: "/media/chevaux/kimako-verderie-9.jpg"
+    alt: "Kimako Verderie franchissant un petit obstacle"
+  - src: "/media/chevaux/kimako-verderie-10.jpg"
+    alt: "Kimako Verderie monté, vu de face"
+  - src: "/media/chevaux/kimako-verderie-11.jpg"
+    alt: "Kimako Verderie au trot sur des barres au sol"
+  - src: "/media/chevaux/kimako-verderie-12.jpg"
+    alt: "Kimako Verderie de trois quarts dans une allée"
+  - src: "/media/chevaux/kimako-verderie-13.jpg"
+    alt: "Kimako Verderie sous les arbres en automne"
+  - src: "/media/chevaux/kimako-verderie-14.jpg"
+    alt: "Portrait de Kimako Verderie"
+  - src: "/media/chevaux/kimako-verderie-15.jpg"
+    alt: "Kimako Verderie au pré"
   - src: "/media/chevaux/kimako-verderie-1.jpg"
     alt: "Kimako Verderie monté dans une carrière"
   - src: "/media/chevaux/kimako-verderie-2.jpg"
@@ -22,7 +42,7 @@ photos:
     alt: "Kimako Verderie présenté de profil"
   - src: "/media/chevaux/kimako-verderie-5.jpg"
     alt: "Kimako Verderie au Domaine des Dakotines"
-updated: 2026-10-27
+updated: 2026-12-08
 ---
 
 Kimako Verderie est un hongre Trotteur Français né en **2020** et mesurant
@@ -32,9 +52,13 @@ aujourd’hui une famille pour poursuivre sa vie de cheval de loisirs.
 
 ## Son parcours
 
-Fils de **Tag Wood** et de **Baika Jack**, Kimako a quitté les courses à l’âge
-de 5 ans faute de résultats, notamment parce qu’il prenait facilement le galop.
-Il totalise **17 100 € de gains** et possède un record de **1’14’’8**.
+Fils de **Calin de Laumont** et d’**Utina Verderie**, Kimako a disputé
+**23 courses** et compte **2 victoires**. Il totalise **17 100 € de gains** et
+possède un record de **1’14’’8**. Il a quitté les courses à l’âge de 5 ans faute
+de résultats, notamment parce qu’il prenait facilement le galop. Sa dernière
+course remonte au **6 juillet 2025**, à Gémozac.
+
+[Consulter sa fiche officielle sur LeTROT](https://www.letrot.com/stats/chevaux/kimako-verderie/ZmJ9ZAcJBwsW/courses)
 
 Depuis son arrivée au Domaine des Dakotines, sa reconversion a été menée
 progressivement : travail à pied, travail monté en carrière sur le plat, puis
@@ -47,15 +71,16 @@ Kimako est décrit comme un cheval **très doux**, facile à gérer et agréable
 quotidien. Sous la selle, il est confortable, possède une bonne bouche et se
 montre disponible dans le travail.
 
-Il embarque et voyage sans difficulté. Il accepte sereinement les soins et les
-différentes contraintes du quotidien, ce qui en fait un cheval plaisant à
-accompagner. La zone tondue au niveau de son toupet correspond à une ancienne
+Il sort régulièrement en balade, **seul comme accompagné**. Il embarque et
+voyage sans difficulté, et ne bouge ni au maréchal ni à la douche : un cheval
+plaisant à accompagner au quotidien. Au pré, il vient toujours chercher sa
+caresse et se montre très attachant. La zone tondue au niveau de son toupet correspond à une ancienne
 blessure au pré ; les crins sont en train de repousser.
 
 ## Le projet recherché
 
 Kimako recherche une famille sérieuse souhaitant partager avec lui un projet de
-loisirs adapté. Son gabarit porteur, son confort et son tempérament facile en
+loisirs adapté. Il convient à un cavalier **à partir du galop 3/4**. Son gabarit porteur, son confort et son tempérament facile en
 font un partenaire intéressant pour une pratique variée, dans le respect de son
 niveau de travail et avec un accompagnement adapté au nouveau couple.
 
@@ -73,4 +98,4 @@ professionnelle accréditée Passerelle située à Vire. La structure échangera
 avec les candidats afin de retenir une famille et un projet sérieux. La vente
 sera encadrée par un contrat Passerelle.
 
-[Voir l’annonce d’origine sur Facebook](https://www.facebook.com/share/p/1BTJhn8DLU/?mibextid=wwXIfr)
+[Voir l’annonce d’origine sur Facebook](https://www.facebook.com/share/p/1EgwpqaopA/?mibextid=wwXIfr)
