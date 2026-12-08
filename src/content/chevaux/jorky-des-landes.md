@@ -32,6 +32,10 @@ photos:
     alt: "Jorky des Landes de face sous les arbres"
   - src: "/media/chevaux/jorky-des-landes-10.jpg"
     alt: "Portrait de Jorky des Landes en automne"
+  - src: "/media/chevaux/jorky-des-landes-11.jpg"
+    alt: "Jorky des Landes paré d’un nœud rouge et d’une couronne de Noël"
+  - src: "/media/chevaux/jorky-des-landes-12.jpg"
+    alt: "Jorky des Landes avec son nœud rouge de Noël, dans une allée"
 updated: 2026-12-08
 ---
 
