@@ -1,7 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
 import PageHeader from "../../components/PageHeader.astro";
-import Prose from "../../components/Prose.astro";
 import Icon from "../../components/Icon.astro";
 import { markel } from "../../data/mecenes";
 ---
@@ -16,12 +15,15 @@ import { markel } from "../../data/mecenes";
     accent="spécialiste de l’assurance équine."
     logo="/media/mecenes/markel.png"
     logoAlt="Markel"
+    image="/media/mecenes/markel/markel-seau.jpg"
+    imageAlt="Deux chevaux partageant un seau orange Markel dans un pré"
+    background
   >
     <Fragment slot="actions">
       <a class="btn btn--primary" href={markel.site} target="_blank" rel="noreferrer">
         Visiter markelequine.com <span class="btn__ico"><Icon name="arrowUpRight" /></span>
       </a>
-      <a class="btn btn--ghost" href={markel.instagram} target="_blank" rel="noreferrer">
+      <a class="btn btn--ghost-light" href={markel.instagram} target="_blank" rel="noreferrer">
         Suivre sur Instagram <span class="btn__ico"><Icon name="instagram" /></span>
       </a>
     </Fragment>
@@ -33,29 +35,125 @@ import { markel } from "../../data/mecenes";
         <Icon name="arrow" class="back__ico" />
         Nos mécènes et partenaires
       </a>
-      <Prose>
-        <p>
-          Installé au cœur du Pays d’Auge, Markel est un nom qui compte dans l’assurance
-          équine en France comme à l’international. Avec des experts dans toutes les
-          disciplines, Markel Equine accompagne tous les chevaux, du loisir à la compétition
-          de haut niveau, sans oublier l’élevage. Les cavaliers et propriétaires apprécient
-          la qualité de son service et sa réactivité en cas de sinistre. Chez Markel Equine,
-          la relation humaine passe avant tout : chaque client a un interlocuteur qui le
-          connaît, lui et son cheval.
-        </p>
-        <p>
-          Envie d’en savoir plus ou d’obtenir un devis&nbsp;? Contactez un collaborateur
-          Markel sur <a href={markel.site} target="_blank" rel="noreferrer">markelequine.com</a>.
-        </p>
-        <p>
-          Et pour suivre toute l’actualité de Markel Equine, suivez-les sur <a href={markel.instagram} target="_blank" rel="noreferrer">Instagram</a>&nbsp;!
-        </p>
-      </Prose>
+
+      <div class="mk">
+        <div class="mk__row">
+          <div class="mk__text">
+            <h2>Au cœur du Pays d’Auge</h2>
+            <p>
+              Installé au cœur du Pays d’Auge, Markel est un nom qui compte dans
+              l’assurance équine en France comme à l’international.
+            </p>
+          </div>
+          <figure class="mk__fig mk__fig--tall">
+            <img src="/media/mecenes/markel/markel-pre.jpg" alt="Deux chevaux à l’ombre d’un pommier, dans un pré du Pays d’Auge, devant une maison à colombages" loading="lazy" />
+          </figure>
+        </div>
+
+        <div class="mk__row mk__row--flip">
+          <div class="mk__text">
+            <h2>Tous les chevaux, du loisir au haut niveau</h2>
+            <p>
+              Avec des experts dans toutes les disciplines, Markel Equine accompagne
+              tous les chevaux, du loisir à la compétition de haut niveau, sans oublier
+              l’élevage. Les cavaliers et propriétaires apprécient la qualité de son
+              service et sa réactivité en cas de sinistre.
+            </p>
+          </div>
+          <figure class="mk__fig">
+            <img src="/media/mecenes/markel/markel-bureau.jpg" alt="Les bureaux de Markel Equine, ouverts sur les prés, avec l’enseigne Markel sur la table" loading="lazy" />
+          </figure>
+        </div>
+
+        <div class="mk__row">
+          <div class="mk__text">
+            <h2>La relation humaine avant tout</h2>
+            <p>
+              Chez Markel Equine, la relation humaine passe avant tout : chaque client
+              a un interlocuteur qui le connaît, lui et son cheval.
+            </p>
+          </div>
+          <figure class="mk__fig mk__fig--tall">
+            <img src="/media/mecenes/markel/markel-equipe.jpg" alt="L’équipe Markel Equine réunie autour d’une table de travail" loading="lazy" />
+          </figure>
+        </div>
+
+        <div class="mk__end">
+          <h2>Un devis, des nouvelles</h2>
+          <p>
+            Envie d’en savoir plus ou d’obtenir un devis&nbsp;? Contactez un collaborateur
+            Markel sur <a href={markel.site} target="_blank" rel="noreferrer">markelequine.com</a>.
+          </p>
+          <p>
+            Et pour suivre toute l’actualité de Markel Equine, suivez-les sur <a href={markel.instagram} target="_blank" rel="noreferrer">Instagram</a>&nbsp;!
+          </p>
+        </div>
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
+  .mk {
+    display: grid;
+    gap: clamp(3rem, 7vw, 5.5rem);
+  }
+  .mk__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+  .mk__row--flip .mk__text {
+    order: 2;
+  }
+  .mk__text h2,
+  .mk__end h2 {
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    margin: 0 0 1rem;
+  }
+  .mk__text p,
+  .mk__end p {
+    font-size: 1.08rem;
+    color: var(--ink-soft);
+  }
+  .mk__fig {
+    margin: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+  }
+  .mk__fig--tall {
+    aspect-ratio: 4 / 5;
+    max-width: 30rem;
+    justify-self: center;
+    width: 100%;
+  }
+  .mk__fig img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .mk__end a {
+    color: var(--forest);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .mk__end {
+    max-width: 44rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+  @media (max-width: 800px) {
+    .mk__row {
+      grid-template-columns: 1fr;
+    }
+    .mk__row--flip .mk__text {
+      order: 0;
+    }
+  }
   .back {
     margin-bottom: 2rem;
   }
