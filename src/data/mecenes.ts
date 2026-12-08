@@ -97,6 +97,11 @@ export const meceneGroupes: { titre: string; membres: Mecene[] }[] = [
         url: "https://www.credit-agricole.fr/ca-briepicardie",
       },
       {
+        nom: "Markel Equine — assurance équine",
+        logo: "/media/mecenes/markel.png",
+        url: "https://www.markelequine.com/",
+      },
+      {
         nom: "Karisma Consulting",
         logo: "/media/mecenes/karisma-consulting.png",
         // Rapproché par nom + département (Chantilly, Oise), pas confirmé par
