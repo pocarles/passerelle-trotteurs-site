@@ -8,7 +8,8 @@
  */
 export type Mecene = {
   nom: string;
-  logo: string;
+  /** Sans logo, la carte affiche le nom en grand. */
+  logo?: string;
   url?: string;
   /** Page dédiée sur le site : la carte y renvoie à la place du site externe. */
   page?: string;
@@ -73,6 +74,29 @@ export const meceneGroupes: { titre: string; membres: Mecene[] }[] = [
         nom: "Société des Courses de Strasbourg",
         logo: "/media/mecenes/courses-strasbourg.png",
         url: "https://www.hippodrome-strasbourg.fr",
+      },
+      {
+        nom: "Hippodrome de Cabourg",
+        logo: "/media/mecenes/hippodrome-cabourg.png",
+        url: "https://www.hippodrome-cabourg.com/",
+      },
+      {
+        nom: "Hippodrome de Carentan-les-Marais",
+        // Pas de site trouvé : page Facebook de la Société des courses.
+        url: "https://www.facebook.com/hippodromecarentan/",
+      },
+      {
+        nom: "Hippodrome du Mont-Saint-Michel",
+        url: "https://hippodrome-mont-saint-michel.com/",
+      },
+      {
+        nom: "Hippodrome de Vire",
+        logo: "/media/mecenes/hippodrome-vire.png",
+        url: "https://hippodrome-vire-normandie.fr/",
+      },
+      {
+        // Aucun site ni page officielle trouvés : pas de lien.
+        nom: "Hippodrome de Lannemezan",
       },
     ],
   },

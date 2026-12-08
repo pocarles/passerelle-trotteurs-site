@@ -31,7 +31,7 @@ const total = meceneGroupes.reduce((n, g) => n + g.membres.length, 0);
               <li>
                 {m.page ? (
                   <a href={m.page}>
-                    <img src={m.logo} alt={m.nom} loading="lazy" />
+                    {m.logo ? <img src={m.logo} alt={m.nom} loading="lazy" /> : <strong class="wall__name" aria-hidden="true">{m.nom}</strong>}
                     <span>
                       {m.nom}
                       <Icon name="arrow" class="wall__ico" />
@@ -39,7 +39,7 @@ const total = meceneGroupes.reduce((n, g) => n + g.membres.length, 0);
                   </a>
                 ) : m.url ? (
                   <a href={m.url} target="_blank" rel="noreferrer">
-                    <img src={m.logo} alt={m.nom} loading="lazy" />
+                    {m.logo ? <img src={m.logo} alt={m.nom} loading="lazy" /> : <strong class="wall__name" aria-hidden="true">{m.nom}</strong>}
                     <span>
                       {m.nom}
                       <Icon name="arrowUpRight" class="wall__ico" />
@@ -47,7 +47,7 @@ const total = meceneGroupes.reduce((n, g) => n + g.membres.length, 0);
                   </a>
                 ) : (
                   <div>
-                    <img src={m.logo} alt={m.nom} loading="lazy" />
+                    {m.logo ? <img src={m.logo} alt={m.nom} loading="lazy" /> : <strong class="wall__name" aria-hidden="true">{m.nom}</strong>}
                     <span>{m.nom}</span>
                   </div>
                 )}
@@ -117,6 +117,16 @@ const total = meceneGroupes.reduce((n, g) => n + g.membres.length, 0);
     max-width: 140px;
     height: 62px;
     object-fit: contain;
+  }
+  .wall__name {
+    display: grid;
+    place-items: center;
+    height: 62px;
+    color: var(--forest-deep);
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.2;
   }
   .wall span {
     display: inline-flex;
