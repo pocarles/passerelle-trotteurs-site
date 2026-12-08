@@ -98,40 +98,57 @@ import { markel } from "../../data/mecenes";
   .mk-section {
     padding-top: clamp(1.5rem, 3vw, 2.25rem);
   }
-  /* Couverture : assez haute pour montrer les deux têtes et le seau Markel en
-     entier ; le voile sombre ne couvre que le haut, derrière le texte. */
+  /* Couverture : on ne garde que le bas de la photo, le bout du nez des
+     chevaux et le seau Markel. Voile léger à gauche, derrière le texte. */
   :global(.ph.ph--markel.ph--background) {
-    min-height: min(60vw, 54rem);
+    padding-top: clamp(2rem, 3.5vw, 3rem);
+    /* Place sous les boutons pour le seau, qui grandit avec la largeur. */
+    padding-bottom: 20vw;
+  }
+  :global(.ph--markel .ph__logo) {
+    width: clamp(5rem, 8vw, 6.5rem);
+    padding: 0.6rem;
+    margin-bottom: 1rem;
   }
   :global(.ph.ph--markel.ph--background .ph__bg.ph__bg) {
-    object-position: center 80%;
+    object-position: center 100%;
   }
-  /* Sur téléphone, la photo passe sous le texte, entière. */
+  :global(.ph.ph--markel.ph--background::after) {
+    background: linear-gradient(
+      90deg,
+      rgba(11, 35, 22, 0.6) 0%,
+      rgba(11, 35, 22, 0.3) 45%,
+      rgba(11, 35, 22, 0) 75%
+    );
+  }
+  /* Petite ombre pour détacher titre et boutons du vert de l'herbe. */
+  :global(.ph--markel h1) {
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+  }
+  :global(.ph--markel .ph__actions .btn) {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+  :global(.ph--markel .btn--ghost-light:not(:hover)) {
+    background: rgba(11, 35, 22, 0.35);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  }
+  /* Sur téléphone, la photo passe sous le texte. */
   @media (max-width: 800px) {
     :global(.ph.ph--markel.ph--background) {
       display: flex;
       flex-direction: column;
-      min-height: 0;
       padding-bottom: 0;
     }
     :global(.ph.ph--markel.ph--background .ph__bg.ph__bg) {
       position: relative;
       order: 2;
       height: auto;
-      aspect-ratio: 3 / 2;
+      aspect-ratio: 2 / 1;
       margin-top: 2rem;
     }
     :global(.ph.ph--markel.ph--background::after) {
       display: none;
     }
-  }
-  :global(.ph.ph--markel.ph--background::after) {
-    background: linear-gradient(
-      180deg,
-      rgba(11, 35, 22, 0.85) 0%,
-      rgba(11, 35, 22, 0.55) 38%,
-      rgba(11, 35, 22, 0) 62%
-    );
   }
   .mk {
     display: grid;
