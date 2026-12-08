@@ -41,12 +41,19 @@ jobs:
       - run: npm ci
 
       # Videos are cleaned of their metadata with ffmpeg before publication.
+      # The Ubuntu mirrors sometimes hang: the step gives up after a few
+      # minutes instead of eating the whole job. Without ffmpeg, the build
+      # still runs, and the import stops on its own if a listing has a video
+      # (never a video published uncleaned).
       - name: Install ffmpeg
         if: env.INTRANET_ANNONCES_TOKEN != ''
+        timeout-minutes: 5
+        continue-on-error: true
         run: |
           if ! command -v ffmpeg || ! command -v ffprobe; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+            APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o DPkg::Lock::Timeout=60"
+            sudo apt-get $APT update -qq
+            sudo apt-get $APT install -y -qq --no-install-recommends ffmpeg
           fi
 
       # `prebuild` imports the intranet listings first. If the intranet does
