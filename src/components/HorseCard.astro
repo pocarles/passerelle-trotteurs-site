@@ -1,6 +1,8 @@
 ---
 import Icon from "./Icon.astro";
 import { statutLabel, horseAge } from "../data/chevaux";
+import sharp from "sharp";
+import path from "node:path";
 
 interface Props {
   entry: any;
@@ -8,6 +10,16 @@ interface Props {
 const { entry } = Astro.props;
 const d = entry.data;
 const photo = d.photos[0];
+// Une photo horizontale serait trop rognée dans la carte verticale : on l'affiche
+// en entier, posée sur un fond flou de la même photo.
+let landscape = false;
+if (photo?.src?.startsWith("/")) {
+  try {
+    const file = path.join(process.cwd(), "public", photo.src);
+    const { width = 0, height = 0 } = await sharp(file).metadata();
+    landscape = width > height;
+  } catch {}
+}
 const age = horseAge(d.annee);
 // Intranet listings say nothing about riding as such: their rider level does.
 const riding = d.intranet
@@ -26,7 +38,12 @@ const where = d.structure ?? (d.intranet ? "Structure du réseau Passerelle" : "
   <a href={`/adopter/${entry.id}`}>
     <div class="hc__media">
       {
-        photo ? (
+        photo && landscape ? (
+          <>
+            <img class="hc__blur" src={photo.src} alt="" aria-hidden="true" loading="lazy" />
+            <img class="hc__whole" src={photo.src} alt={photo.alt} loading="lazy" />
+          </>
+        ) : photo ? (
           <img src={photo.src} alt={photo.alt} loading="lazy" />
         ) : (
           <div class="hc__noimg" aria-hidden="true">
@@ -79,7 +96,8 @@ const where = d.structure ?? (d.intranet ? "Structure du réseau Passerelle" : "
 
   .hc__media {
     position: relative;
-    aspect-ratio: 4 / 3;
+    /* Portrait : la plupart des photos de chevaux sont verticales, la tête reste visible. */
+    aspect-ratio: 4 / 5;
     overflow: hidden;
     background: var(--cream-warm);
   }
@@ -89,6 +107,15 @@ const where = d.structure ?? (d.intranet ? "Structure du réseau Passerelle" : "
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center 30%;
+  }
+  .hc__media img.hc__blur {
+    filter: blur(18px) brightness(0.85);
+    transform: scale(1.15);
+  }
+  .hc__media img.hc__whole {
+    object-fit: contain;
+    object-position: center;
   }
   .hc__noimg {
     display: grid;
