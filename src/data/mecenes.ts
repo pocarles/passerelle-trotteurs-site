@@ -57,19 +57,9 @@ export const meceneGroupes: { titre: string; membres: Mecene[] }[] = [
         url: "https://www.hippodrome-amiens.fr",
       },
       {
-        nom: "Reims, Hippodrome de la Champagne",
-        logo: "/media/mecenes/hippodrome-reims.png",
-        url: "https://www.hippodromedereims.com",
-      },
-      {
         nom: "Hippodrome de La Capelle",
         logo: "/media/mecenes/hippodrome-la-capelle.png",
         url: "https://hippodromelacapelle.fr",
-      },
-      {
-        nom: "Société Hippique de Saint-Galmier — Saint-Étienne",
-        logo: "/media/mecenes/societe-hippique-saint-galmier.png",
-        url: "https://www.hippodrome-saint-galmier.fr",
       },
       {
         nom: "Société des Courses de Strasbourg",
