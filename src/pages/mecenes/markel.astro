@@ -18,6 +18,7 @@ import { markel } from "../../data/mecenes";
     image="/media/mecenes/markel/markel-seau.jpg"
     imageAlt="Deux chevaux partageant un seau orange Markel dans un pré"
     background
+    class="ph--markel"
   >
     <Fragment slot="actions">
       <a class="btn btn--primary" href={markel.site} target="_blank" rel="noreferrer">
@@ -29,7 +30,7 @@ import { markel } from "../../data/mecenes";
     </Fragment>
   </PageHeader>
 
-  <section class="section">
+  <section class="section mk-section">
     <div class="wrap">
       <a class="tlink back" href="/mecenes/nos-mecenes">
         <Icon name="arrow" class="back__ico" />
@@ -45,7 +46,7 @@ import { markel } from "../../data/mecenes";
               l’assurance équine en France comme à l’international.
             </p>
           </div>
-          <figure class="mk__fig mk__fig--tall">
+          <figure class="mk__fig mk__fig--pre">
             <img src="/media/mecenes/markel/markel-pre.jpg" alt="Deux chevaux à l’ombre d’un pommier, dans un pré du Pays d’Auge, devant une maison à colombages" loading="lazy" />
           </figure>
         </div>
@@ -94,6 +95,44 @@ import { markel } from "../../data/mecenes";
 </Base>
 
 <style>
+  .mk-section {
+    padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  }
+  /* Couverture : assez haute pour montrer les deux têtes et le seau Markel en
+     entier ; le voile sombre ne couvre que le haut, derrière le texte. */
+  :global(.ph.ph--markel.ph--background) {
+    min-height: min(60vw, 54rem);
+  }
+  :global(.ph.ph--markel.ph--background .ph__bg.ph__bg) {
+    object-position: center 80%;
+  }
+  /* Sur téléphone, la photo passe sous le texte, entière. */
+  @media (max-width: 800px) {
+    :global(.ph.ph--markel.ph--background) {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding-bottom: 0;
+    }
+    :global(.ph.ph--markel.ph--background .ph__bg.ph__bg) {
+      position: relative;
+      order: 2;
+      height: auto;
+      aspect-ratio: 3 / 2;
+      margin-top: 2rem;
+    }
+    :global(.ph.ph--markel.ph--background::after) {
+      display: none;
+    }
+  }
+  :global(.ph.ph--markel.ph--background::after) {
+    background: linear-gradient(
+      180deg,
+      rgba(11, 35, 22, 0.85) 0%,
+      rgba(11, 35, 22, 0.55) 38%,
+      rgba(11, 35, 22, 0) 62%
+    );
+  }
   .mk {
     display: grid;
     gap: clamp(3rem, 7vw, 5.5rem);
@@ -128,6 +167,13 @@ import { markel } from "../../data/mecenes";
     max-width: 30rem;
     justify-self: center;
     width: 100%;
+  }
+  /* Photo du pré : on coupe le ciel, on garde les chevaux et la maison. */
+  .mk__fig--pre {
+    aspect-ratio: 4 / 3;
+  }
+  .mk__fig--pre img {
+    object-position: center 88%;
   }
   .mk__fig img {
     width: 100%;
