@@ -102,8 +102,6 @@ import { markel } from "../../data/mecenes";
      chevaux et le seau Markel. Voile léger à gauche, derrière le texte. */
   :global(.ph.ph--markel.ph--background) {
     padding-top: clamp(1.25rem, 2.2vw, 2rem);
-    /* Place sous les boutons pour le seau, qui grandit avec la largeur. */
-    padding-bottom: 20vw;
   }
   :global(.ph--markel .ph__logo) {
     width: clamp(4.25rem, 6vw, 5.25rem);
@@ -122,6 +120,23 @@ import { markel } from "../../data/mecenes";
   }
   :global(.ph--markel .ph__actions) {
     margin-top: 1rem;
+  }
+  /* Sur ordinateur, le texte se répartit sur la photo : titre en haut à
+     gauche, boutons en bas à droite, le seau libre entre les deux. */
+  @media (min-width: 801px) {
+    :global(.ph.ph--markel.ph--background) {
+      padding-bottom: clamp(1.5rem, 2.5vw, 2.25rem);
+    }
+    :global(.ph.ph--markel.ph--background .ph__in) {
+      padding-bottom: 18vw;
+    }
+    :global(.ph--markel .ph__actions) {
+      position: absolute;
+      right: var(--gutter);
+      bottom: 0;
+      margin: 0;
+      justify-content: flex-end;
+    }
   }
   :global(.ph.ph--markel.ph--background .ph__bg.ph__bg) {
     object-position: center 100%;
@@ -145,22 +160,22 @@ import { markel } from "../../data/mecenes";
     background: rgba(11, 35, 22, 0.35);
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
   }
-  /* Sur téléphone, la photo passe sous le texte. */
+  /* Sur téléphone, même rendu : la photo fondue derrière le texte, le seau
+     visible sous les boutons. */
   @media (max-width: 800px) {
     :global(.ph.ph--markel.ph--background) {
-      display: flex;
-      flex-direction: column;
-      padding-bottom: 0;
+      padding-bottom: 62vw;
     }
     :global(.ph.ph--markel.ph--background .ph__bg.ph__bg) {
-      position: relative;
-      order: 2;
-      height: auto;
-      aspect-ratio: 2 / 1;
-      margin-top: 2rem;
+      object-position: 26% 100%;
     }
     :global(.ph.ph--markel.ph--background::after) {
-      display: none;
+      background: linear-gradient(
+        180deg,
+        rgba(11, 35, 22, 0.78) 0%,
+        rgba(11, 35, 22, 0.55) 50%,
+        rgba(11, 35, 22, 0) 78%
+      );
     }
   }
   .mk {
