@@ -19,6 +19,7 @@ export type Mecene = {
 export const markel = {
   site: "https://www.markelequine.com/",
   instagram: "https://www.instagram.com/markelequine/",
+  contact: "https://www.markelequine.com/fr/contactez-nous",
 };
 
 export const meceneGroupes: { titre: string; membres: Mecene[] }[] = [
