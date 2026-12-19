@@ -428,6 +428,15 @@ describe("import des annonces", () => {
     assert.ok(requests.includes(`/annonces/export/v1/media/${UUID_A}/11`), "fetched from the export's own address");
   });
 
+  test("télécharge par l’adresse de l’export les médias que l’intranet désigne sous son propre nom", async () => {
+    const root = await site();
+    const item = listing(UUID_A);
+    item.photos[0].url = `https://intranet.passerelle-trotteurs.fr/annonces/export/v1/media/${UUID_A}/11`;
+    await serve([item]);
+    await importInto(root);
+    assert.ok(requests.includes(`/annonces/export/v1/media/${UUID_A}/11`), "fetched from the export's own address");
+  });
+
   test("refuse une adresse d’export sans https", async () => {
     await assert.rejects(runImport({ root: await site(), url: "http://intranet.example.org/annonces/export/v1", token: TOKEN }), /https/);
   });

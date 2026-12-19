@@ -11,6 +11,9 @@ import { createHash } from "node:crypto";
 
 export const SCHEMA = "passerelle-annonces/v1";
 
+/** The host the intranet writes in its media links, whatever address the export is read at. */
+export const INTRANET_HOST = "intranet.passerelle-trotteurs.fr";
+
 /** Every key a listing must carry. Extra keys are ignored, never read. */
 export const KEYS = [
   "uuid", "version", "rubrique", "nom", "annee_naissance", "age", "sexe", "taille", "departement",
@@ -88,7 +91,7 @@ export function checkEnvelope(feed) {
  * Throws FeedError on anything that could publish wrong or private data.
  *
  * @param {unknown} feed Parsed JSON.
- * @param {string} feedUrl The export URL: media must come from the same place.
+ * @param {string} feedUrl The export URL: media are downloaded from the same place.
  * @param {number} [currentYear]
  */
 export function checkFeed(feed, feedUrl, currentYear = new Date().getUTCFullYear()) {
@@ -150,12 +153,13 @@ function checkListing(raw, index, feedUrl, currentYear, warnings) {
       fail(`${key} : adresse invalide.`);
     }
     // The token goes with each download, so only to this listing's media on
-    // the export's own host. The download uses the export's own address
-    // (https): a server that writes its links in http behind a proxy never
-    // receives the token in clear.
+    // the export's own host. The link may name that host or the intranet's (the
+    // export is read through a tunnel), but the download always uses the
+    // export's own address (https): the token never goes anywhere else, nor in
+    // clear to a server that writes its links in http behind a proxy.
     const feed = new URL(feedUrl);
     const path = `${feed.pathname.replace(/\/+$/, "")}/media/${raw.uuid}/${fileId}`;
-    if (parsed.hostname !== feed.hostname || parsed.search || parsed.hash || parsed.pathname !== path) {
+    if (![feed.hostname, INTRANET_HOST].includes(parsed.hostname) || parsed.search || parsed.hash || parsed.pathname !== path) {
       fail(`${key} : le média ne vient pas de l’export.`);
     }
     const download = new URL(feed.href);
