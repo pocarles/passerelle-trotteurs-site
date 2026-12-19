@@ -225,7 +225,7 @@ fiches écrites à la main.
 
 - `scripts/annonces/import.mjs` tourne avant chaque `npm run build`
   (`prebuild`). Il lit l'export de l'intranet
-  (`https://intranet.passerelle-trotteurs.fr/annonces/export/v1`) avec le
+  (`/annonces/export/v1`, lu par `passerelle-annonces.pocarles.com`) avec le
   jeton `INTRANET_ANNONCES_TOKEN`, vérifie tout le flux, télécharge les
   médias, puis remplace d'un coup les deux dossiers qui lui appartiennent :
   `src/content/chevaux/intranet/` (une fiche par annonce, adresse
@@ -245,6 +245,11 @@ fiches écrites à la main.
   contact passe par Passerelle. Un texte contenant un e-mail, un téléphone
   ou un lien arrête l'import.
 - Deux lectures du même export ne modifient aucun fichier.
+- L'export est lu par un tunnel Cloudflare, et non directement sur
+  l'intranet : une partie des machines de GitHub Actions ne peut pas joindre
+  le serveur de l'intranet (connexions perdues avant d'y arriver, constaté
+  le 19 décembre 2026). Le tunnel ne laisse passer que l'export et ses
+  médias ; le jeton reste obligatoire.
 
 **En cas d'échec** (intranet injoignable, jeton refusé, export vide ou
 mal formé), l'import s'arrête avant de toucher quoi que ce soit, le build

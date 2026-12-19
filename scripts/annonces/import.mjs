@@ -43,7 +43,10 @@ import {
   slugOf,
 } from "./feed.mjs";
 
-export const DEFAULT_URL = "https://intranet.passerelle-trotteurs.fr/annonces/export/v1";
+// The intranet's export, through a Cloudflare tunnel: some GitHub Actions
+// machines cannot reach the intranet's server directly (README, « Annonces de
+// l'intranet »).
+export const DEFAULT_URL = "https://passerelle-annonces.pocarles.com/annonces/export/v1";
 
 const run = promisify(execFile);
 const TIMEOUTS = { feed: 30_000, media: 120_000 };
