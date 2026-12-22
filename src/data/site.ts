@@ -21,7 +21,7 @@ export const site = {
 export const links = {
   donate:
     "https://www.helloasso.com/associations/passerelle-trotteurs/formulaires/4",
-  join: "https://www.helloasso.com/beta/associations/passerelle-trotteurs/adhesions/adhesion-2026-a-l-association-passerelle",
+  join: "https://www.helloasso.com/associations/passerelle-trotteurs/adhesions/adhesion-2027-a-l-association-passerelle",
   sponsor:
     "https://www.helloasso.com/associations/passerelle-trotteurs/formulaires/12",
   intake: "https://intranet.passerelle-trotteurs.fr/user/login?destination=/accueil",
