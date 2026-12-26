@@ -1,5 +1,7 @@
 # Site Association Passerelle
 
+Appliquer les règles de base du propriétaire du dépôt. Si elles sont inaccessibles, signaler ce qui manque et s’arrêter avant toute modification.
+
 Site public de l'Association Passerelle (loi 1901, reconnue d'intérêt général),
 dédiée à la reconversion et à la protection à vie des Trotteurs Français sortant
 de la filière courses et élevage, sans discrimination d'âge ni d'état de santé.
@@ -12,7 +14,8 @@ et conserver le référencement des anciennes URLs.
 l'accréditation, adoptants et acheteurs, donateurs, adhérents, parrains, mécènes,
 ambassadeurs, grand public.
 
-**Dépôt** : `pocarles/passerelle-trotteurs-site` — branche de travail `main`.
+**Dépôt** : `pocarles/passerelle-trotteurs-site` — branche par défaut `main`.
+Créer une branche de travail dans un worktree distinct pour chaque tâche.
 
 ---
 
