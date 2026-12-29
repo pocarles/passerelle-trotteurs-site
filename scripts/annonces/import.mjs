@@ -20,7 +20,10 @@
  *
  * `--check` reads and checks the export without writing anything, and gives
  * its fingerprint (SHA-256 of the response): the scheduled check rebuilds the
- * site only when it differs from the last deploy's.
+ * site only when it differs from the last deploy's. An intranet that does not
+ * answer properly, as during the seconds of a release, is asked again up to
+ * three times, 30 seconds apart, before the check fails. A refused token or a
+ * broken export fails at once.
  *
  * `INTRANET_ANNONCES_REQUIRED=1` (set by `npm run deploy`) refuses to go on
  * without the token, so a manual deploy never publishes the site without its
@@ -31,6 +34,7 @@ import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { appendFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import {
@@ -50,6 +54,8 @@ export const DEFAULT_URL = "https://passerelle-annonces.pocarles.com/annonces/ex
 
 const run = promisify(execFile);
 const TIMEOUTS = { feed: 30_000, media: 120_000 };
+/** Waits of `--check` before asking again; with the 30 s timeouts, 3.5 min at most (annonces.yml allows 5). */
+const RETRY_DELAYS = [30_000, 30_000, 30_000];
 const MAX_FEED_BYTES = 5 * 1024 * 1024;
 const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -66,11 +72,33 @@ export const PATHS = {
 
 export class ImportError extends Error {}
 
+/** No proper answer from the intranet: it may be restarting. */
+class UnavailableError extends ImportError {}
+
 /**
- * Reads and checks the whole export, writes nothing.
+ * Reads and checks the whole export, writes nothing. While the intranet gives
+ * no proper answer, asks again after each of `retryDelays` (none by default).
  */
-export async function checkExport({ url, token, fetchImpl = fetch, currentYear = new Date().getUTCFullYear(), timeouts = TIMEOUTS }) {
-  const { feed, fingerprint } = await fetchFeed({ url, token, fetchImpl, timeout: timeouts.feed });
+export async function checkExport({
+  url,
+  token,
+  fetchImpl = fetch,
+  currentYear = new Date().getUTCFullYear(),
+  timeouts = TIMEOUTS,
+  retryDelays = [],
+  onRetry = () => {},
+}) {
+  let answer;
+  for (let attempt = 0; !answer; attempt += 1) {
+    try {
+      answer = await fetchFeed({ url, token, fetchImpl, timeout: timeouts.feed });
+    } catch (error) {
+      if (!(error instanceof UnavailableError) || attempt >= retryDelays.length) throw error;
+      onRetry(error, retryDelays[attempt]);
+      await sleep(retryDelays[attempt]);
+    }
+  }
+  const { feed, fingerprint } = answer;
   const { version, listings, warnings } = checkFeed(feed, url, currentYear);
   return { version, fingerprint, listings: listings.length, warnings };
 }
@@ -176,16 +204,16 @@ async function fetchFeed({ url, token, fetchImpl, timeout }) {
       signal: AbortSignal.timeout(timeout),
     });
   } catch (error) {
-    throw new ImportError(`L’intranet ne répond pas (${error.cause?.code ?? error.name}).`);
+    throw new UnavailableError(`L’intranet ne répond pas (${error.cause?.code ?? error.name}).`);
   }
   if (response.status === 401) {
     throw new ImportError("L’intranet refuse le jeton (401) : vérifier le secret INTRANET_ANNONCES_TOKEN.");
   }
   if (response.status === 404) {
-    throw new ImportError("L’export des annonces est désactivé ou introuvable (404).");
+    throw new UnavailableError("L’export des annonces est désactivé ou introuvable (404).");
   }
   if (response.status !== 200) {
-    throw new ImportError(`L’export a répondu ${response.status}.`);
+    throw new UnavailableError(`L’export a répondu ${response.status}.`);
   }
   const bytes = await readCapped(response, MAX_FEED_BYTES, "L’export");
   if (bytes === null) throw new ImportError("L’export dépasse 5 Mo.");
@@ -254,7 +282,7 @@ async function readCapped(response, limit, label) {
       chunks.push(chunk);
     }
   } catch (error) {
-    throw new ImportError(`${label} : transfert interrompu (${error.cause?.code ?? error.name}).`);
+    throw new UnavailableError(`${label} : transfert interrompu (${error.cause?.code ?? error.name}).`);
   }
   return Buffer.concat(chunks);
 }
@@ -463,7 +491,12 @@ async function main() {
     throw new ImportError("INTRANET_ANNONCES_TOKEN est invalide (32 caractères au moins, sans espace).");
   }
   if (checkOnly) {
-    const result = await checkExport({ url, token });
+    const result = await checkExport({
+      url,
+      token,
+      retryDelays: RETRY_DELAYS,
+      onRetry: (error, delay) => console.log(`${error.message} Nouvel essai dans ${delay / 1000} s.`),
+    });
     result.warnings.forEach(warn);
     console.log(`Annonces de l’intranet : export valide, ${result.listings} annonce(s), empreinte ${result.fingerprint}.`);
     await output({ fingerprint: result.fingerprint });
