@@ -451,6 +451,52 @@ describe("import des annonces", () => {
     assert.notEqual(later.fingerprint, result.fingerprint, "any change in the export changes the fingerprint");
   });
 
+  describe("--check quand l’intranet redémarre", () => {
+    const answers = (...statuses) => {
+      const seen = { calls: 0, retries: [] };
+      const body = JSON.stringify(feed([listing(UUID_A)]));
+      const fetchImpl = async () => {
+        const status = statuses[Math.min(seen.calls, statuses.length - 1)];
+        seen.calls += 1;
+        if (status === "down") throw new TypeError("fetch failed", { cause: { code: "ECONNREFUSED" } });
+        return new Response(status === 200 ? body : "", { status });
+      };
+      const check = () => checkExport({
+        url: feedUrl(), token: TOKEN, currentYear: 2026, fetchImpl,
+        retryDelays: [1, 2, 3], onRetry: (error, delay) => seen.retries.push(delay),
+      });
+      return { seen, check };
+    };
+
+    test("réessaie après un 404, un 502 ou une connexion refusée, puis réussit", async () => {
+      const { seen, check } = answers(404, 502, "down", 200);
+      assert.equal((await check()).listings, 1);
+      assert.deepEqual(seen, { calls: 4, retries: [1, 2, 3] });
+    });
+
+    test("échoue après trois nouveaux essais si l’export reste introuvable", async () => {
+      const { seen, check } = answers(404);
+      await assert.rejects(check, /404/);
+      assert.equal(seen.calls, 4);
+    });
+
+    test("ne réessaie pas quand le jeton est refusé", async () => {
+      const { seen, check } = answers(401);
+      await assert.rejects(check, /401/);
+      assert.equal(seen.calls, 1);
+    });
+
+    test("ne réessaie pas quand l’export est mal formé", async () => {
+      let calls = 0;
+      const fetchImpl = async () => {
+        calls += 1;
+        return new Response("{");
+      };
+      await assert.rejects(checkExport({ url: feedUrl(), token: TOKEN, fetchImpl, retryDelays: [1] }), /JSON invalide/);
+      assert.equal(calls, 1);
+    });
+  });
+
   describe("vidéos", { skip: HAS_FFMPEG ? false : "ffmpeg et ffprobe absents de cette machine" }, () => {
     let video;
     before(async () => {

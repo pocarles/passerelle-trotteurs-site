@@ -48,7 +48,8 @@ jobs:
           node-version-file: .node-version
 
       # Reads and checks the whole export (no dependency needed). Fails, in
-      # red, when the intranet does not answer or the export is broken.
+      # red, when the export is broken or the intranet still does not answer
+      # after three more tries, 30 seconds apart (it may be restarting).
       - name: Lire l’export
         id: feed
         if: steps.enabled.outputs.on == 'true'

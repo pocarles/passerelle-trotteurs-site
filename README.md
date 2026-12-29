@@ -263,7 +263,10 @@ dès qu'il répond de nouveau.
 **Mise à jour automatique.** Le workflow « Annonces de l'intranet »
 (`.github/workflows/annonces.yml`) vérifie toutes les 15 minutes si
 l'export ou `main` ont changé depuis le dernier déploiement, et ne lance le
-workflow Deploy que dans ce cas. Dépôt public : ces exécutions sont
+workflow Deploy que dans ce cas. Si l'intranet ne répond pas correctement
+(par exemple pendant les quelques secondes d'une mise à jour), la
+vérification réessaie jusqu'à trois fois, à 30 secondes d'intervalle, avant
+d'échouer. Dépôt public : ces exécutions sont
 gratuites. GitHub suspend les tâches planifiées d'un dépôt public resté 60
 jours sans commit : la réactiver alors depuis l'onglet Actions.
 
