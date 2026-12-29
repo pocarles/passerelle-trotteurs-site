@@ -105,12 +105,18 @@ const schema = {
         <span class="accent--light">Leur histoire continue.</span>
       </h1>
       <hr class="rule rule--light" />
+      <div class="hero__row">
       <p class="hero__lead">
         Passerelle prend en charge les Trotteurs Français sortant de la filière
         courses / élevage, quels que soient leur âge et leur état de santé, les
         accompagne vers une seconde vie et les protège, sous contrat, pour le
         reste de leurs jours.
       </p>
+      <a class="hero__partner" href="https://www.letrot.com" target="_blank" rel="noreferrer">
+        <span>En partenariat avec la</span>
+        <img src="/media/mecenes/setf-blanc.webp" alt="Société du Trotteur Français" width="640" height="178" />
+      </a>
+      </div>
       <div class="hero__cta">
         <a class="btn btn--primary" href="/confier-et-proteger">
           Nous confier un trotteur
@@ -360,6 +366,37 @@ const schema = {
     font-size: clamp(1.05rem, 1.4vw, 1.18rem);
     line-height: 1.62;
     color: rgba(255, 255, 255, 0.86);
+  }
+  .hero__row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+  }
+  .hero__row .hero__lead {
+    margin-bottom: 0;
+  }
+  /* Fond sombre : le logo blanc de la SETF doit rester lisible sur la photo. */
+  .hero__partner {
+    display: grid;
+    flex: none;
+    gap: 0.6rem;
+    padding: 0.85rem 1.15rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-lg);
+    background: rgba(12, 24, 16, 0.78);
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition: border-color 0.2s ease;
+  }
+  .hero__partner:hover {
+    border-color: var(--sage);
+  }
+  .hero__partner img {
+    width: 200px;
+    height: auto;
   }
   .hero__cta {
     display: flex;
@@ -787,6 +824,13 @@ const schema = {
     .hero {
       min-height: 0;
       padding-block: 9rem 3.5rem;
+    }
+    .hero__row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .hero__partner img {
+      width: 170px;
     }
     .hero__scrim {
       background: linear-gradient(
